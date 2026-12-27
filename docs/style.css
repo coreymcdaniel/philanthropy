@@ -204,3 +204,30 @@ h2.section + p { color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
+
+@media print {
+  :root {
+    --bg: #fff;
+    --paper: #fff;
+    --ink: #000;
+    --muted: #333;
+    --accent: #000;
+    --accent-dark: #000;
+    --accent-soft: #fff;
+  }
+
+  .skip, .site-header { display: none; }
+
+  body { font-size: 11pt; line-height: 1.4; }
+  .wrap { width: auto; }
+  main { margin-top: 0; padding: 0; border: 0; }
+  h1, h2, h3 { break-after: avoid; }
+  pre { background: none; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  /* Keep resources usable on paper without printing local paths. */
+  a[href^="https://"]::after, a[href^="http://"]::after {
+    content: " (" attr(href) ")";
+    overflow-wrap: anywhere;
+    font-size: 0.9em;
+  }
+}
