@@ -4,7 +4,7 @@ A short set of notes on finding out whether an employer matches charitable gifts
 
 ## What a matching gift is
 
-Many employers, and some company foundations, offer to add their own money when an employee gives to a qualifying charity. The Council on Foundations describes a matching gift program as having two basic parts: verifying that the employee has made a gift to a qualifying charity, and documenting the program's addition to that gift. Programs set their own rules. Some match a gift dollar for dollar, some match a portion or a multiple of it, and most set a minimum gift or a maximum match. Some match only gifts to certain kinds of organizations, such as schools, and some exclude others. See the Council on Foundations' [Matching Gift FAQs](https://cof.org/content/matching-gift-faqs).
+Many employers, and some company foundations, offer to add their own money when an employee gives to a qualifying charity. The Council on Foundations describes a matching gift program as having two basic parts: verifying that the employee has made a gift to a qualifying charity, and documenting the program's addition to that gift. Programs set their own rules. Some match a gift dollar for dollar, some match a portion or a multiple of it. Some set a minimum gift, and almost all set a maximum match. Some match only gifts to certain kinds of organizations, such as schools, and some exclude others. See the Council on Foundations' [Matching Gift FAQs](https://cof.org/content/matching-gift-faqs).
 
 A matching gift is separate from giving through payroll deduction. With payroll deduction, your own gift is taken from your pay. With a match, the employer gives its own money alongside yours. Some workplace campaigns offer both.
 
