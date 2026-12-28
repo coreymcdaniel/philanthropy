@@ -203,13 +203,29 @@ class Builder:
         if nav_key == "guides":
             nav = nav.replace(f'<a href="{home}">Guides</a>', f'<a href="{home}" aria-current="true">Guides</a>')
         full_title = SITE_NAME if output == "index.html" else f"{title} · {SITE_NAME}"
+        # The not-found page can be served for an address at any depth, so its
+        # stylesheet and navigation use full addresses.
+        if output == "404.html":
+            base = "https://coreymcdaniel.github.io/philanthropy/"
+            css, home, directory, contributing = (
+                base + "style.css", base, base + "directory/", base + "contributing.html"
+            )
+            nav = "\n        ".join(
+                [
+                    nav_link(home, "Guides", ""),
+                    nav_link(directory, "Directory", ""),
+                    nav_link(contributing, "Contribute", ""),
+                    f'<a href="{REPO_URL}" rel="noopener">GitHub</a>',
+                ]
+            )
+        robots = '\n  <meta name="robots" content="noindex">' if output == "404.html" else ""
         return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(full_title)}</title>
-  <meta name="description" content="{html.escape(description, quote=True)}">
+  <meta name="description" content="{html.escape(description, quote=True)}">{robots}
   <link rel="stylesheet" href="{css}">
 </head>
 <body>
@@ -261,6 +277,26 @@ class Builder:
                 encoding="utf-8",
             )
             print(f"wrote docs/{output}")
+
+        not_found = """<h1>Page not found</h1>
+<p>Sorry, there is no page at this address. It may have moved, or the link may have a typo.</p>
+<ul>
+<li><a href="https://coreymcdaniel.github.io/philanthropy/">Guides and notes</a></li>
+<li><a href="https://coreymcdaniel.github.io/philanthropy/directory/">Resource directory</a></li>
+<li><a href="https://coreymcdaniel.github.io/philanthropy/contributing.html">How to contribute</a></li>
+</ul>
+<p>If you followed a link from this site that no longer works, please <a href="https://github.com/coreymcdaniel/philanthropy/issues" rel="noopener">open an issue on GitHub</a> so it can be fixed.</p>"""
+        (DOCS / "404.html").write_text(
+            self.layout(
+                "Page not found",
+                indent(not_found),
+                "404.html",
+                "not-found",
+                "The page you were looking for could not be found on the Philanthropy notes site.",
+            ),
+            encoding="utf-8",
+        )
+        print("wrote docs/404.html")
 
 
 def first_paragraph(markdown):

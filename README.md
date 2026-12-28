@@ -40,7 +40,7 @@ I put a longer, sourced set of notes in [How to evaluate a nonprofit](guides/how
 
 ## Website
 
-These notes are also published as a website at [coreymcdaniel.github.io/philanthropy](https://coreymcdaniel.github.io/philanthropy/). The pages in `docs/` are generated from the Markdown files by `python3 scripts/build_site.py`, so edits should be made in the Markdown.
+These notes are also published as a website at [coreymcdaniel.github.io/philanthropy](https://coreymcdaniel.github.io/philanthropy/). The pages in `docs/` are generated from the Markdown files by `python3 scripts/build_site.py`, so edits should be made in the Markdown. The same script also writes a "Page not found" page (`docs/404.html`) that GitHub Pages shows when an address does not exist.
 
 ## Resource directory
 
