@@ -158,8 +158,9 @@ class Builder:
                         tasks = True
                         checked = " checked" if task.group(1).lower() == "x" else ""
                         items.append(
-                            f'<li class="task"><input type="checkbox" disabled{checked}> '
+                            f'<li class="task"><label><input type="checkbox" disabled{checked}> '
                             + self.inline(task.group(2), source, output)
+                            + "</label>"
                             + "</li>"
                         )
                     else:
