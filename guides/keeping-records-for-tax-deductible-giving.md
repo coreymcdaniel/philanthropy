@@ -20,6 +20,8 @@ Regardless of the amount, a deduction for a contribution of cash, check, or othe
 
 If you give by payroll deduction, keep a paystub, a Form W-2, or another document from your employer showing the date and amount of the contribution, plus a pledge card or other document prepared by or for the organization that shows its name and states that it does not provide goods or services in return for contributions made by payroll deduction.
 
+For more on payroll gifts, matching gifts from an employer, and gifts that repeat, see [Employer matching gifts and recurring gifts](employer-matching-and-recurring-gifts.md).
+
 ## 4. Get a written acknowledgment for gifts of $250 or more
 
 You can claim a deduction for a contribution of $250 or more, whether cash or property, only if you have a contemporaneous written acknowledgment from the organization. The donor is responsible for requesting and obtaining it, and it must be received by the earlier of the date you file your original return for that year or the due date, including extensions, for filing the return.

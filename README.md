@@ -14,6 +14,7 @@ This repo is a personal place to keep questions worth asking, links I trust for 
 - [Volunteering effectively](guides/volunteering-effectively.md)
 - [Giving well after a disaster](guides/giving-well-after-a-disaster.md)
 - [Keeping records for tax-deductible giving (U.S.)](guides/keeping-records-for-tax-deductible-giving.md)
+- [Employer matching gifts and recurring gifts](guides/employer-matching-and-recurring-gifts.md)
 - [Resource directory, sorted by cause](directory/README.md)
 - [Website](#website)
 - [Resources](#resources)
@@ -22,7 +23,7 @@ This repo is a personal place to keep questions worth asking, links I trust for 
 
 ## How to evaluate a nonprofit
 
-I put a longer, sourced set of notes in [How to evaluate a nonprofit](guides/how-to-evaluate-a-nonprofit.md). It covers confirming an organization's standing, reading its work and finances, using independent evaluators, and deciding whether it is a good fit. There is also a short companion note on [reading a Form 990](guides/reading-a-form-990.md), a list of [questions to ask before you donate](guides/questions-to-ask-before-you-donate.md), notes on [spotting charity scams](guides/spotting-charity-scams.md), a short guide to [giving locally through community foundations](guides/giving-locally-through-community-foundations.md), notes on [volunteering effectively](guides/volunteering-effectively.md), a short guide to [giving well after a disaster](guides/giving-well-after-a-disaster.md), and notes on [keeping records for tax-deductible giving](guides/keeping-records-for-tax-deductible-giving.md).
+I put a longer, sourced set of notes in [How to evaluate a nonprofit](guides/how-to-evaluate-a-nonprofit.md). It covers confirming an organization's standing, reading its work and finances, using independent evaluators, and deciding whether it is a good fit. There is also a short companion note on [reading a Form 990](guides/reading-a-form-990.md), a list of [questions to ask before you donate](guides/questions-to-ask-before-you-donate.md), notes on [spotting charity scams](guides/spotting-charity-scams.md), a short guide to [giving locally through community foundations](guides/giving-locally-through-community-foundations.md), notes on [volunteering effectively](guides/volunteering-effectively.md), a short guide to [giving well after a disaster](guides/giving-well-after-a-disaster.md), notes on [keeping records for tax-deductible giving](guides/keeping-records-for-tax-deductible-giving.md), and notes on [employer matching gifts and recurring gifts](guides/employer-matching-and-recurring-gifts.md).
 
 ## Resources
 
