@@ -192,6 +192,28 @@ class Builder:
             return output[: -len("index.html")]
         return output
 
+    def other_guides(self, output):
+        """List the other guides at the end of a guide page."""
+        items = []
+        for source, out, key in self.pages:
+            if key != "guides" or out == output:
+                continue
+            title = ""
+            for line in source.read_text(encoding="utf-8").splitlines():
+                if line.startswith("# "):
+                    title = line[2:].strip()
+                    break
+            href = posixpath.basename(out)
+            items.append(
+                f'<li><a href="{html.escape(href, quote=True)}">{html.escape(title)}</a></li>'
+            )
+        return (
+            '<nav class="more-guides" aria-labelledby="more-guides">\n'
+            '<h2 id="more-guides">More guides</h2>\n<ul>\n'
+            + "\n".join(items)
+            + "\n</ul>\n</nav>"
+        )
+
     def layout(self, title, body, output, nav_key, description):
         css = self.relative(output, "style.css")
         home = self.relative(output, "index.html")
@@ -285,6 +307,8 @@ class Builder:
             description = first_paragraph(markdown)
             if output == "directory/index.html":
                 body = add_section_cards(body)
+            if nav_key == "guides":
+                body += "\n" + self.other_guides(output)
             target = DOCS / output
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(
