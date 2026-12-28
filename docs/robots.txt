@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://coreymcdaniel.github.io/philanthropy/sitemap.xml

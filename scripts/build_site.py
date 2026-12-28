@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 REPO_URL = "https://github.com/coreymcdaniel/philanthropy"
 SITE_NAME = "Philanthropy"
+SITE_URL = "https://coreymcdaniel.github.io/philanthropy/"
 
 LINK_RE = re.compile(r"\[([^\]]+)\]\(\s*<?([^)\s>]+)>?\s*\)")
 CODE_RE = re.compile(r"`([^`]+)`")
@@ -182,6 +183,15 @@ class Builder:
             rel = rel[: -len("index.html")] or "./"
         return rel
 
+    @staticmethod
+    def public_path(output):
+        """Return the path visitors use, without index.html at the end."""
+        if output == "index.html":
+            return ""
+        if output.endswith("/index.html"):
+            return output[: -len("index.html")]
+        return output
+
     def layout(self, title, body, output, nav_key, description):
         css = self.relative(output, "style.css")
         home = self.relative(output, "index.html")
@@ -218,6 +228,11 @@ class Builder:
                     f'<a href="{REPO_URL}" rel="noopener">GitHub</a>',
                 ]
             )
+        canonical = (
+            ""
+            if output == "404.html"
+            else f'\n  <link rel="canonical" href="{SITE_URL}{self.public_path(output)}">'
+        )
         robots = '\n  <meta name="robots" content="noindex">' if output == "404.html" else ""
         return f"""<!doctype html>
 <html lang="en">
@@ -226,7 +241,7 @@ class Builder:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(full_title)}</title>
   <meta name="description" content="{html.escape(description, quote=True)}">{robots}
-  <link rel="stylesheet" href="{css}">
+  <link rel="stylesheet" href="{css}">{canonical}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -297,6 +312,17 @@ class Builder:
             encoding="utf-8",
         )
         print("wrote docs/404.html")
+
+        locations = [SITE_URL + self.public_path(out) for _, out, _ in self.pages]
+        sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        sitemap += [f"  <url><loc>{html.escape(loc)}</loc></url>" for loc in locations]
+        sitemap.append("</urlset>")
+        (DOCS / "sitemap.xml").write_text("\n".join(sitemap) + "\n", encoding="utf-8")
+        print("wrote docs/sitemap.xml")
+        (DOCS / "robots.txt").write_text(
+            f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8"
+        )
+        print("wrote docs/robots.txt")
 
 
 def first_paragraph(markdown):
