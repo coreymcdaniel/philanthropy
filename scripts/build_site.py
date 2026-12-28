@@ -331,7 +331,19 @@ def first_paragraph(markdown):
         if block and not block.startswith("#") and not block.startswith("-"):
             text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", block)
             text = text.replace("**", "").replace("\n", " ")
-            return text[:200]
+            if len(text) <= 200:
+                return text
+            # Cut at the end of a sentence when one fits, otherwise at a word.
+            cut = text[:200]
+            sentence_end = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "))
+            if sentence_end >= 80:
+                return cut[: sentence_end + 1]
+            words = cut[: cut.rfind(" ")].rstrip(",;:").split(" ")
+            while len(words) > 1 and words[-1].lower() in {
+                "and", "or", "the", "a", "an", "of", "to", "for", "in", "on", "with", "by",
+            }:
+                words.pop()
+            return " ".join(words).rstrip(",;:") + "..."
     return "Notes and resources for giving thoughtfully and supporting nonprofits well."
 
 
