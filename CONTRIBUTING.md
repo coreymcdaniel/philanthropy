@@ -22,7 +22,7 @@ If you would rather add it yourself, open a pull request:
 
 Guides live in the [guides](guides/) folder. To add one:
 
-1. Create a new Markdown file in `guides/` with a short, descriptive name, such as `guides/employer-matching-gifts.md`.
+1. Create a new Markdown file in `guides/` with a short, descriptive name, such as `guides/employer-matching-and-recurring-gifts.md`.
 2. Follow the plain, practical tone of the existing guides. Say who the notes are for, link to primary sources, and add a short list of sources at the end.
 3. Add the guide to the Contents list in the [README](README.md), and link it from any related guide where it would help a reader.
 4. Run the link check, then open a pull request.
