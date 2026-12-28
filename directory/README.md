@@ -23,7 +23,7 @@ Start here when you want to confirm that an organization is real and see how it 
 
 - [IRS Tax Exempt Organization Search](https://www.irs.gov/charities-non-profits/search-for-tax-exempt-organizations) — The official U.S. lookup for tax-exempt status, eligibility to receive deductible contributions, filings, and automatic revocations.
 - [IRS Charities and Nonprofits](https://www.irs.gov/charities-and-nonprofits) — Official IRS guidance for charities, donors, and exempt organizations.
-- [IRS Form 990 resources and tools](https://www.irs.gov/charities-non-profits/form-990-resources-and-tools) — Where to find and understand the annual returns most larger U.S. nonprofits file. See also [Reading a Form 990](../guides/reading-a-form-990.md).
+- [IRS Form 990 resources and tools](https://www.irs.gov/charities-non-profits/form-990-resources-and-tools) — Where to find and understand the annual returns most larger U.S. nonprofits file. See also [Reading a Form 990](../guides/reading-a-form-990.md). For the records donors may need to keep, see [Keeping records for tax-deductible giving](../guides/keeping-records-for-tax-deductible-giving.md) and [Employer matching gifts and recurring gifts](../guides/employer-matching-and-recurring-gifts.md).
 - [Candid](https://candid.org/) — Nonprofit data, research, and the organization behind GuideStar, including a [search for verifying nonprofits](https://candid.org/candid-search/verify-nonprofits/).
 - [GuideStar](https://www.guidestar.org/) — Nonprofit profiles built from IRS data and information organizations add themselves.
 - [Charity Navigator](https://www.charitynavigator.org/) — Ratings that look at finances, accountability, leadership, and, for some organizations, impact.
