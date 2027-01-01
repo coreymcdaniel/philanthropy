@@ -49,7 +49,7 @@ It needs only Python 3 and lists each link as ok, a warning, or broken. Please f
 
 ## The website
 
-The notes are also published as a website at [coreymcdaniel.github.io/philanthropy](https://coreymcdaniel.github.io/philanthropy/). The pages in `docs/` are generated from the Markdown files, so please edit the Markdown rather than the HTML. If you would like to refresh the site yourself, run `python3 scripts/build_site.py` and include the updated `docs/` files in your pull request. If you don't, that is fine; the site can be rebuilt when your change is merged.
+The notes are also published as a website at [coreymcdaniel.github.io/philanthropy](https://coreymcdaniel.github.io/philanthropy/). The pages in `docs/` are generated from the Markdown files, so please edit the Markdown rather than the HTML. The tool pages are the exception: their content is kept in `tools/`, so edit those files instead. If you would like to refresh the site yourself, run `python3 scripts/build_site.py` and include the updated `docs/` files in your pull request. If you don't, that is fine; the site can be rebuilt when your change is merged.
 
 ## A few requests
 

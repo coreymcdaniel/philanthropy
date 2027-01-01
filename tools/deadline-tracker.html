@@ -1,0 +1,349 @@
+<div class="tool-meta" hidden data-title="Deadline tracker" data-description="A free deadline tracker that runs in your browser. Keep track of matching gift forms, volunteer shifts, pledge dates, and grant or filing deadlines, and add them to your calendar."></div>
+<h1>Deadline tracker</h1>
+<p class="tool-lead">Keep the dates that are easy to forget in one list: matching gift forms, volunteer shifts, pledge payments, thank-you notes, and grant or filing deadlines. Add any of them to your calendar with a reminder.</p>
+<p class="tool-note"><strong>Your deadlines stay in this browser.</strong> They are saved only in this browser's local storage on this device. Nothing is sent to a server, and there are no accounts or trackers. Clearing your browser data, or using the Clear all button, removes them.</p>
+<noscript><p class="tool-note">This tool needs JavaScript to save your deadlines. You can still print this page and write your dates by hand.</p></noscript>
+
+<section class="tool-panel no-print" aria-labelledby="add-heading">
+  <h2 id="add-heading">Add a deadline</h2>
+  <form id="dl-form" novalidate>
+    <div class="form-grid">
+      <div class="field field-wide">
+        <label for="dl-title">What is due</label>
+        <input type="text" id="dl-title" name="title" maxlength="160" required placeholder="For example, submit matching gift form">
+      </div>
+      <div class="field">
+        <label for="dl-date">Due date</label>
+        <input type="date" id="dl-date" name="date" required>
+      </div>
+      <div class="field">
+        <label for="dl-kind">Type</label>
+        <select id="dl-kind" name="kind">
+          <option>Matching gift</option>
+          <option>Donation or pledge</option>
+          <option>Volunteering</option>
+          <option>Grant</option>
+          <option>Filing or report</option>
+          <option>Thank-you or follow-up</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field field-wide">
+        <label for="dl-notes">Notes <span class="optional">(optional)</span></label>
+        <input type="text" id="dl-notes" name="notes" maxlength="300" placeholder="Who to contact, a link, or what to bring">
+      </div>
+    </div>
+    <p class="form-error" id="dl-error" role="alert" hidden></p>
+    <div class="button-row">
+      <button type="submit" class="btn btn-primary" id="dl-submit">Add deadline</button>
+      <button type="button" class="btn" id="dl-cancel" hidden>Cancel edit</button>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="list-heading">
+  <h2 id="list-heading">Your deadlines</h2>
+  <p class="print-only" id="print-stamp"></p>
+  <div class="summary" id="dl-summary" aria-live="polite"></div>
+  <ul class="deadline-list" id="dl-list"></ul>
+  <p class="empty" id="dl-empty">No deadlines yet. Add your first one above.</p>
+  <div class="button-row no-print" id="dl-actions" hidden>
+    <button type="button" class="btn btn-primary" id="dl-ics">Add open deadlines to calendar (.ics)</button>
+    <button type="button" class="btn" id="dl-print">Print or save as PDF</button>
+    <button type="button" class="btn btn-danger" id="dl-clear">Clear all</button>
+  </div>
+  <p class="hint no-print" id="dl-ics-hint">The calendar file includes each deadline that is not marked done, as an all-day event with a reminder the day before.</p>
+  <p class="status" id="dl-status" role="status" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="about-heading">
+  <h2 id="about-heading">Good to know</h2>
+  <ul>
+    <li>Matching gift programs set their own deadlines, often tied to the date of the gift or the end of the year. Check the program's rules. See <a href="../guides/employer-matching-and-recurring-gifts.html">Employer matching gifts and recurring gifts</a>.</li>
+    <li>Filing dates for organizations depend on the organization and where it is registered. Confirm any official due date with the agency or funder before you rely on it.</li>
+  </ul>
+  <p><a href="./">Back to all tools</a></p>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "philanthropy.deadlines.v1";
+  var form = document.getElementById("dl-form");
+  var titleEl = document.getElementById("dl-title");
+  var dateEl = document.getElementById("dl-date");
+  var kindEl = document.getElementById("dl-kind");
+  var notesEl = document.getElementById("dl-notes");
+  var errorEl = document.getElementById("dl-error");
+  var submitEl = document.getElementById("dl-submit");
+  var cancelEl = document.getElementById("dl-cancel");
+  var listEl = document.getElementById("dl-list");
+  var emptyEl = document.getElementById("dl-empty");
+  var summaryEl = document.getElementById("dl-summary");
+  var actionsEl = document.getElementById("dl-actions");
+  var statusEl = document.getElementById("dl-status");
+  var editingId = null;
+  var items = load();
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list.filter(valid) : [];
+    } catch (e) { return []; }
+  }
+  function valid(e) {
+    return e && typeof e.id === "string" && typeof e.title === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date);
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(items)); }
+    catch (e) { say("This browser did not allow saving, so these deadlines will be lost when you leave the page."); }
+  }
+  function say(msg) { statusEl.textContent = msg; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function toDate(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function fmtDate(iso) {
+    return toDate(iso).toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+  }
+  function daysUntil(iso) {
+    var t = toDate(today()), d = toDate(iso);
+    return Math.round((d - t) / 86400000);
+  }
+  function when(e) {
+    if (e.done) return "Done";
+    var n = daysUntil(e.date);
+    if (n < 0) return Math.abs(n) + (n === -1 ? " day overdue" : " days overdue");
+    if (n === 0) return "Due today";
+    if (n === 1) return "Due tomorrow";
+    return "In " + n + " days";
+  }
+  function state(e) {
+    if (e.done) return "done";
+    var n = daysUntil(e.date);
+    if (n < 0) return "overdue";
+    if (n <= 7) return "soon";
+    return "later";
+  }
+  function sorted() {
+    return items.slice().sort(function (a, b) {
+      if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+      return a.date < b.date ? -1 : a.date > b.date ? 1 : a.title.localeCompare(b.title);
+    });
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function button(label, aria, cls, fn) {
+    var b = el("button", "btn btn-small" + (cls ? " " + cls : ""), label);
+    b.type = "button";
+    b.setAttribute("aria-label", aria);
+    b.addEventListener("click", fn);
+    return b;
+  }
+
+  function render() {
+    listEl.textContent = "";
+    summaryEl.textContent = "";
+    var list = sorted();
+    var open = 0, overdue = 0, soon = 0;
+    list.forEach(function (e) {
+      var st = state(e);
+      if (!e.done) { open++; if (st === "overdue") overdue++; else if (st === "soon") soon++; }
+      var li = el("li", "deadline " + st);
+      var main = el("div", "deadline-main");
+      var h = el("p", "deadline-title", e.title);
+      main.appendChild(h);
+      var meta = el("p", "deadline-meta");
+      meta.appendChild(el("span", "deadline-date", fmtDate(e.date)));
+      meta.appendChild(el("span", "badge badge-" + st, when(e)));
+      if (e.kind) meta.appendChild(el("span", "deadline-kind", e.kind));
+      main.appendChild(meta);
+      if (e.notes) main.appendChild(el("p", "deadline-notes", e.notes));
+      li.appendChild(main);
+
+      var acts = el("div", "row-actions no-print");
+      var lab = el("label", "done-toggle");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!e.done;
+      cb.addEventListener("change", function () {
+        e.done = cb.checked;
+        save();
+        render();
+        say((e.done ? "Marked done: " : "Marked not done: ") + e.title + ".");
+        focusItem(e.id, "input");
+      });
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(" Done"));
+      acts.appendChild(lab);
+      acts.appendChild(button("Calendar", "Add " + e.title + " to your calendar", "", function () { exportIcs([e], e.title); }));
+      acts.appendChild(button("Edit", "Edit " + e.title, "", function () { startEdit(e.id); }));
+      acts.appendChild(button("Delete", "Delete " + e.title, "", function () { remove(e.id); }));
+      li.appendChild(acts);
+      li.dataset.id = e.id;
+      listEl.appendChild(li);
+    });
+    var has = list.length > 0;
+    emptyEl.hidden = has;
+    actionsEl.hidden = !has;
+    document.getElementById("dl-ics-hint").hidden = !has;
+    if (!has) return;
+    var p = el("p");
+    p.appendChild(el("strong", "", open + (open === 1 ? " open deadline" : " open deadlines")));
+    var bits = [];
+    if (overdue) bits.push(overdue + " overdue");
+    if (soon) bits.push(soon + " due in the next 7 days");
+    p.appendChild(document.createTextNode(bits.length ? ", including " + bits.join(" and ") + "." : "."));
+    summaryEl.appendChild(p);
+  }
+  function focusItem(id, sel) {
+    var li = listEl.querySelector('[data-id="' + id + '"]');
+    var t = li && li.querySelector(sel);
+    if (t) t.focus(); else titleEl.focus();
+  }
+
+  function showError(msg, f) { errorEl.textContent = msg; errorEl.hidden = false; if (f) f.focus(); }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    errorEl.hidden = true;
+    var title = titleEl.value.trim();
+    var date = dateEl.value;
+    if (!title) return showError("Please enter what is due.", titleEl);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return showError("Please enter the due date.", dateEl);
+    if (editingId) {
+      items.forEach(function (e) {
+        if (e.id === editingId) { e.title = title; e.date = date; e.kind = kindEl.value; e.notes = notesEl.value.trim(); }
+      });
+      say("Deadline updated.");
+      stopEdit();
+    } else {
+      items.push({ id: newId(), title: title, date: date, kind: kindEl.value, notes: notesEl.value.trim(), done: false });
+      say("Deadline added.");
+    }
+    save();
+    render();
+    titleEl.value = "";
+    notesEl.value = "";
+    titleEl.focus();
+  });
+
+  function startEdit(id) {
+    var e = items.filter(function (x) { return x.id === id; })[0];
+    if (!e) return;
+    editingId = id;
+    titleEl.value = e.title;
+    dateEl.value = e.date;
+    kindEl.value = e.kind || "Other";
+    notesEl.value = e.notes || "";
+    submitEl.textContent = "Save changes";
+    cancelEl.hidden = false;
+    errorEl.hidden = true;
+    titleEl.focus();
+    say("Editing " + e.title + ".");
+  }
+  function stopEdit() {
+    editingId = null;
+    submitEl.textContent = "Add deadline";
+    cancelEl.hidden = true;
+  }
+  cancelEl.addEventListener("click", function () {
+    stopEdit();
+    titleEl.value = ""; notesEl.value = "";
+    say("Edit canceled.");
+    titleEl.focus();
+  });
+  function remove(id) {
+    var e = items.filter(function (x) { return x.id === id; })[0];
+    if (!e) return;
+    if (!window.confirm("Delete the deadline \u201c" + e.title + "\u201d?")) return;
+    items = items.filter(function (x) { return x.id !== id; });
+    if (editingId === id) stopEdit();
+    save();
+    render();
+    say("Deadline deleted.");
+    titleEl.focus();
+  }
+
+  function icsText(v) {
+    return String(v || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  }
+  function fold(line) {
+    var out = [], bytes = 0, cur = "";
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      var size = unescape(encodeURIComponent(ch)).length;
+      if (bytes + size > 74) { out.push(cur); cur = " "; bytes = 1; }
+      cur += ch; bytes += size;
+    }
+    out.push(cur);
+    return out.join("\r\n");
+  }
+  function stamp() {
+    var d = new Date();
+    return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + "T" +
+      pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + "Z";
+  }
+  function nextDay(iso) {
+    var d = toDate(iso);
+    d.setDate(d.getDate() + 1);
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+  }
+  function exportIcs(list, label) {
+    if (!list.length) { say("There are no open deadlines to add to your calendar."); return; }
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Philanthropy//Deadline tracker//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+    list.forEach(function (e) {
+      var desc = [e.kind, e.notes].filter(Boolean).join(". ");
+      lines.push("BEGIN:VEVENT");
+      lines.push("UID:" + e.id + "@coreymcdaniel.github.io");
+      lines.push("DTSTAMP:" + stamp());
+      lines.push("DTSTART;VALUE=DATE:" + e.date.replace(/-/g, ""));
+      lines.push("DTEND;VALUE=DATE:" + nextDay(e.date).replace(/-/g, ""));
+      lines.push("SUMMARY:" + icsText(e.title));
+      if (desc) lines.push("DESCRIPTION:" + icsText(desc));
+      lines.push("TRANSP:TRANSPARENT");
+      lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsText(e.title), "TRIGGER:-P1D", "END:VALARM");
+      lines.push("END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    var text = lines.map(fold).join("\r\n") + "\r\n";
+    var blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = (list.length === 1 ? "deadline" : "deadlines") + "-" + today() + ".ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say(list.length === 1 ? "Calendar file downloaded for " + label + "." : "Calendar file downloaded with " + list.length + " deadlines.");
+  }
+  document.getElementById("dl-ics").addEventListener("click", function () {
+    exportIcs(sorted().filter(function (e) { return !e.done; }));
+  });
+  document.getElementById("dl-print").addEventListener("click", function () { window.print(); });
+  document.getElementById("dl-clear").addEventListener("click", function () {
+    if (!window.confirm("Delete every deadline in this list?")) return;
+    items = [];
+    stopEdit();
+    save();
+    render();
+    say("All deadlines cleared.");
+    titleEl.focus();
+  });
+  window.addEventListener("beforeprint", function () {
+    document.getElementById("print-stamp").textContent = "Deadline tracker, printed " + fmtDate(today());
+  });
+
+  dateEl.value = today();
+  render();
+})();
+</script>

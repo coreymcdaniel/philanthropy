@@ -16,6 +16,7 @@
       <nav aria-label="Site">
         <a href="./" aria-current="page">Guides</a>
         <a href="directory/">Directory</a>
+        <a href="tools/">Tools</a>
         <a href="contributing.html">Contribute</a>
         <a href="https://github.com/coreymcdaniel/philanthropy" rel="noopener">GitHub</a>
       </nav>
@@ -37,6 +38,7 @@
     <li><a href="guides/keeping-records-for-tax-deductible-giving.html">Keeping records for tax-deductible giving (U.S.)</a></li>
     <li><a href="guides/employer-matching-and-recurring-gifts.html">Employer matching gifts and recurring gifts</a></li>
     <li><a href="directory/">Resource directory, sorted by cause</a></li>
+    <li><a href="tools/">Tools: volunteer hours log and deadline tracker</a></li>
     <li><a href="#website">Website</a></li>
     <li><a href="#resources">Resources</a></li>
     <li><a href="#how-to-contribute">How to contribute</a></li>
@@ -58,6 +60,13 @@
     <ul>
     <li><a href="https://coreymcdaniel.github.io/donation-receipt-generator/" rel="noopener">Donation Receipt Generator</a> — Free, browser-based 501(c)(3) donation receipt and year-end giving summary generator for small nonprofits, churches, youth groups, and booster clubs.</li>
     </ul>
+    <h2 id="tools">Tools</h2>
+    <p>The <a href="tools/">tools page</a> has two free tools that run in the browser, with no account and no tracking:</p>
+    <ul>
+    <li><a href="tools/volunteer-hours.html">Volunteer hours log</a> records the date, organization, activity, and hours for each time you volunteer, shows totals by organization, and downloads the log as a CSV file or prints it.</li>
+    <li><a href="tools/deadline-tracker.html">Deadline tracker</a> keeps track of matching gift forms, volunteer shifts, pledges, thank-you notes, and grant or filing deadlines, shows what is overdue or coming up, and saves deadlines as a calendar (.ics) file with a reminder the day before.</li>
+    </ul>
+    <p>Each tool saves its entries only in the browser's local storage on the visitor's device. The tool pages are kept in <code>tools/</code> and are added to the site by the build script.</p>
     <h2 id="website">Website</h2>
     <p>These notes are also published as a website at <a href="https://coreymcdaniel.github.io/philanthropy/" rel="noopener">coreymcdaniel.github.io/philanthropy</a>. The pages in <code>docs/</code> are generated from the Markdown files by <code>python3 scripts/build_site.py</code>, so edits should be made in the Markdown. The same script also writes a "Page not found" page (<code>docs/404.html</code>) that GitHub Pages shows when an address does not exist. It also adds a "More guides" list at the end of each guide, adds a canonical link to each page and writes <code>docs/sitemap.xml</code> and <code>docs/robots.txt</code>, which list the pages for search engines.</p>
     <h2 id="resource-directory">Resource directory</h2>

@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
+TOOLS = ROOT / "tools"
 REPO_URL = "https://github.com/coreymcdaniel/philanthropy"
 SITE_NAME = "Philanthropy"
 SITE_URL = "https://coreymcdaniel.github.io/philanthropy/"
@@ -41,6 +42,18 @@ def source_pages():
     return pages
 
 
+def tool_pages():
+    """Return [(source path, output path)] for the hand-written tool pages."""
+    if not TOOLS.exists():
+        return []
+    pages = []
+    for page in sorted(TOOLS.glob("*.html")):
+        pages.append((page, f"tools/{page.name}"))
+    # Keep the tools overview first.
+    pages.sort(key=lambda item: (item[1] != "tools/index.html", item[1]))
+    return pages
+
+
 def slugify(text):
     text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
     text = text.replace("`", "").replace("*", "").strip().lower()
@@ -54,6 +67,9 @@ class Builder:
         self.outputs = {
             src.relative_to(ROOT).as_posix(): out for src, out, _ in self.pages
         }
+        self.tools = tool_pages()
+        for src, out in self.tools:
+            self.outputs[src.relative_to(ROOT).as_posix()] = out
         self.outputs["LICENSE"] = REPO_URL + "/blob/main/LICENSE"
 
     def rewrite_href(self, href, source, output):
@@ -228,6 +244,7 @@ class Builder:
             [
                 nav_link(home, "Guides", "home" if nav_key == "home" else ""),
                 nav_link(directory, "Directory", "directory"),
+                *([nav_link(self.relative(output, "tools/index.html"), "Tools", "tools")] if self.tools else []),
                 nav_link(contributing, "Contribute", "contributing"),
                 f'<a href="{REPO_URL}" rel="noopener">GitHub</a>',
             ]
@@ -287,6 +304,35 @@ class Builder:
 </html>
 """
 
+    def write_tool(self, source, output):
+        """Wrap a hand-written tool page in the site layout.
+
+        Each file in tools/ holds only the page content. An optional first
+        element sets the page title and description:
+            <div class="tool-meta" hidden data-title="..." data-description="..."></div>
+        It is removed from the published page.
+        """
+        text = source.read_text(encoding="utf-8")
+        title = source.stem.replace("-", " ").capitalize()
+        description = ""
+        meta = re.match(
+            r'\s*<div class="tool-meta" hidden data-title="([^"]*)"'
+            r'(?: data-description="([^"]*)")?\s*></div>\s*',
+            text,
+        )
+        if meta:
+            title = html.unescape(meta.group(1)) or title
+            description = html.unescape(meta.group(2) or "")
+            text = text[meta.end():]
+        body = text.rstrip() + "\n"
+        target = DOCS / output
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            self.layout(title, indent(body), output, "tools", description or title),
+            encoding="utf-8",
+        )
+        print(f"wrote docs/{output}")
+
     def build(self):
         if DOCS.exists():
             for child in DOCS.iterdir():
@@ -317,11 +363,15 @@ class Builder:
             )
             print(f"wrote docs/{output}")
 
+        for source, output in self.tools:
+            self.write_tool(source, output)
+
         not_found = """<h1>Page not found</h1>
 <p>Sorry, there is no page at this address. It may have moved, or the link may have a typo.</p>
 <ul>
 <li><a href="https://coreymcdaniel.github.io/philanthropy/">Guides and notes</a></li>
 <li><a href="https://coreymcdaniel.github.io/philanthropy/directory/">Resource directory</a></li>
+<li><a href="https://coreymcdaniel.github.io/philanthropy/tools/">Tools</a></li>
 <li><a href="https://coreymcdaniel.github.io/philanthropy/contributing.html">How to contribute</a></li>
 </ul>
 <p>If you followed a link from this site that no longer works, please <a href="https://github.com/coreymcdaniel/philanthropy/issues" rel="noopener">open an issue on GitHub</a> so it can be fixed.</p>"""
@@ -338,6 +388,7 @@ class Builder:
         print("wrote docs/404.html")
 
         locations = [SITE_URL + self.public_path(out) for _, out, _ in self.pages]
+        locations += [SITE_URL + self.public_path(out) for _, out in self.tools]
         sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
         sitemap += [f"  <url><loc>{html.escape(loc)}</loc></url>" for loc in locations]
         sitemap.append("</urlset>")
