@@ -450,3 +450,119 @@ h2.section + p { color: var(--muted); }
 
 /* The hidden attribute must win over display rules such as flex. */
 [hidden] { display: none !important; }
+
+/* Thank-you letter generator */
+.field textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #9a9282;
+  border-radius: 0.45rem;
+  padding: 0.5rem 0.65rem;
+  width: 100%;
+  resize: vertical;
+}
+
+.letter-tones {
+  border: 0;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+
+.letter-tones legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+
+.letter-tones label, .letter-ack label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  cursor: pointer;
+}
+
+.letter-tones input, .letter-ack input {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.letter-ack { margin-top: 0.7rem; }
+.letter-ack .hint { margin: 0 0 0 1.65rem; }
+.letter-jump { margin: 1rem 0 0; }
+
+.letter {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: clamp(1rem, 4vw, 2.4rem);
+  margin: 1rem 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.08rem;
+  line-height: 1.65;
+}
+
+.letter p {
+  max-width: none;
+  margin: 0 0 1.1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.letter p:last-child { margin-bottom: 0; }
+.letter .letter-org {
+  color: var(--accent-dark);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  padding-bottom: 0.8rem;
+  border-bottom: 2px solid var(--line);
+}
+
+.letter-copy-fallback {
+  position: fixed;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+
+#ty-edit-field textarea {
+  margin: 0.4rem 0 1rem;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+@media screen {
+  .letter-hidden-screen { display: none; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .field textarea { border-color: #6b7570; }
+}
+
+@media print {
+  body.letter-tool main > :not(#letter-section),
+  body.letter-tool #letter-section > :not(#ty-preview),
+  body.letter-tool .site-footer { display: none !important; }
+  body.letter-tool .letter {
+    display: block;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: #fff;
+    color: #000;
+    font-size: 12pt;
+  }
+  body.letter-tool .letter .letter-org {
+    color: #000;
+    font-size: 20pt;
+    border-bottom-color: #777;
+  }
+  body.letter-tool .letter p { orphans: 3; widows: 3; }
+  body.letter-tool .letter-signature { break-inside: avoid; }
+}

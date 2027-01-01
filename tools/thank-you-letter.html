@@ -1,0 +1,483 @@
+<div class="tool-meta" hidden data-title="Thank-you letter generator" data-description="A free thank-you letter generator that runs in your browser. Write a personalized letter for donors and volunteers, see a live preview, then copy or print it."></div>
+<h1>Thank-you letter generator</h1>
+<p class="tool-lead">Write a personal thank-you letter to a donor or volunteer. Fill in the details, choose a tone, and adjust the wording before you copy or print the letter.</p>
+<p class="tool-note"><strong>Your draft stays in this browser.</strong> It is saved only in this browser's local storage on this device. Nothing is sent to a server, and there are no accounts or trackers. Clearing your browser data, or using the Clear draft button, removes it.</p>
+<noscript><p class="tool-note">This tool needs JavaScript to create and preview a letter.</p></noscript>
+
+<section class="tool-panel no-print" aria-labelledby="letter-form-heading">
+  <h2 id="letter-form-heading">Letter details</h2>
+  <form id="ty-form" novalidate>
+    <div class="form-grid">
+      <div class="field field-wide">
+        <label for="ty-org">Organization name</label>
+        <input type="text" id="ty-org" data-save maxlength="120" autocomplete="organization" required>
+      </div>
+      <div class="field">
+        <label for="ty-signer">Signer name</label>
+        <input type="text" id="ty-signer" data-save maxlength="100" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="ty-title">Signer title <span class="optional">(optional)</span></label>
+        <input type="text" id="ty-title" data-save maxlength="100" autocomplete="organization-title">
+      </div>
+      <div class="field">
+        <label for="ty-recipient">Recipient name</label>
+        <input type="text" id="ty-recipient" data-save maxlength="100" required>
+      </div>
+      <div class="field">
+        <label for="ty-type">What are you thanking them for?</label>
+        <select id="ty-type" data-save>
+          <option value="money">Money</option>
+          <option value="inkind">In-kind donation</option>
+          <option value="volunteer">Volunteer time</option>
+          <option value="event">Event help</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ty-letter-date">Letter date</label>
+        <input type="date" id="ty-letter-date" data-save>
+      </div>
+      <div class="field">
+        <label for="ty-date">Date of gift or help <span class="optional">(optional)</span></label>
+        <input type="date" id="ty-date" data-save>
+      </div>
+      <div class="field" id="ty-money-field">
+        <label for="ty-amount">Amount in US dollars <span class="optional">(optional)</span></label>
+        <input type="number" id="ty-amount" data-save min="0.01" max="1000000000" step="0.01" inputmode="decimal">
+      </div>
+      <div class="field" id="ty-hours-field" hidden>
+        <label for="ty-hours">Volunteer hours <span class="optional">(optional)</span></label>
+        <input type="number" id="ty-hours" data-save min="0.01" max="100000" step="any" inputmode="decimal">
+      </div>
+      <div class="field field-wide">
+        <label for="ty-description"><span id="ty-description-label">Details</span> <span class="optional">(optional)</span></label>
+        <input type="text" id="ty-description" data-save maxlength="160" aria-describedby="ty-description-hint">
+        <span class="hint" id="ty-description-hint"></span>
+      </div>
+      <div class="field field-wide">
+        <label for="ty-note">Personal note <span class="optional">(optional)</span></label>
+        <textarea id="ty-note" data-save maxlength="1200" rows="4" aria-describedby="ty-note-hint"></textarea>
+        <span class="hint" id="ty-note-hint">Add anything else you want to say. Separate paragraphs with a blank line.</span>
+      </div>
+    </div>
+
+    <fieldset class="letter-tones">
+      <legend>Tone</legend>
+      <label><input type="radio" name="ty-tone" value="warm" checked> Warm</label>
+      <label><input type="radio" name="ty-tone" value="formal"> Formal</label>
+      <label><input type="radio" name="ty-tone" value="brief"> Brief</label>
+    </fieldset>
+
+    <div class="letter-ack" id="ty-ack-field">
+      <label><input type="checkbox" id="ty-ack" aria-describedby="ty-ack-hint"> Include a line confirming receipt of the monetary gift</label>
+      <p class="hint" id="ty-ack-hint">This line is optional. Confirm IRS acknowledgment requirements with a tax professional.</p>
+    </div>
+    <p class="letter-jump"><a href="#letter-preview-heading">Go to the letter preview</a></p>
+  </form>
+</section>
+
+<section id="letter-section" aria-labelledby="letter-preview-heading">
+  <h2 id="letter-preview-heading" class="no-print">Letter preview</h2>
+  <p id="ty-preview-hint" class="hint">The preview updates as you fill in the form. Replace any text in square brackets before copying or printing.</p>
+  <p id="ty-custom-hint" class="hint" hidden>You are using your own wording. Changes to the letter details will not change this text unless you select "Use the generated letter".</p>
+  <article class="letter" id="ty-preview" aria-label="Letter text"></article>
+  <div class="field no-print" id="ty-edit-field" hidden>
+    <label for="ty-custom">Edit the letter text</label>
+    <textarea id="ty-custom" rows="16" maxlength="6000"></textarea>
+  </div>
+  <p class="form-error no-print" id="ty-error" role="alert" hidden></p>
+  <div class="button-row no-print">
+    <button type="button" class="btn btn-primary" id="ty-copy">Copy letter</button>
+    <button type="button" class="btn" id="ty-print">Print or save as PDF</button>
+    <button type="button" class="btn" id="ty-download">Download text file</button>
+    <button type="button" class="btn" id="ty-edit">Edit letter text</button>
+    <button type="button" class="btn" id="ty-reset-custom" hidden>Use the generated letter</button>
+  </div>
+  <div class="button-row no-print">
+    <button type="button" class="btn" id="ty-next" aria-describedby="ty-next-hint">Write another letter</button>
+    <button type="button" class="btn btn-danger" id="ty-clear">Clear draft</button>
+  </div>
+  <p class="hint" id="ty-next-hint">"Write another letter" keeps your organization, signer, and tone, and clears the recipient and gift details.</p>
+  <p class="status" id="ty-status" role="status" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="ty-about-heading">
+  <h2 id="ty-about-heading">Good to know</h2>
+  <p>These letters are personal messages of thanks. If you need a donation acknowledgment, confirm the IRS acknowledgment requirements with a tax professional. You can also see the <a href="https://coreymcdaniel.github.io/donation-receipt-generator/" rel="noopener">Donation Receipt Generator</a> and the notes on <a href="../guides/keeping-records-for-tax-deductible-giving.html">keeping records for tax-deductible giving</a>.</p>
+  <p>You can add a reminder for follow-up notes in the <a href="deadline-tracker.html">deadline tracker</a>.</p>
+  <p><a href="./">Back to all tools</a></p>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  document.body.classList.add("letter-tool");
+  var KEY = "philanthropy.thankYouLetter.v1";
+  function $(id) { return document.getElementById(id); }
+  var form = $("ty-form");
+  var fields = Array.prototype.slice.call(form.querySelectorAll("[data-save]"));
+  var status = $("ty-status");
+  var error = $("ty-error");
+  var custom = false;
+  var customText = "";
+
+  var details = {
+    money: ["Purpose of the gift", "For example: the community pantry"],
+    inkind: ["Items donated", "For example: blankets and winter coats"],
+    volunteer: ["Work they helped with", "For example: sorting food and greeting families"],
+    event: ["Event name", "For example: the spring community fair"]
+  };
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function val(id) { return $(id).value.trim(); }
+  function tone() {
+    var checked = form.querySelector('input[name="ty-tone"]:checked');
+    return checked ? checked.value : "warm";
+  }
+  function fmtDate(iso) {
+    var p = iso.split("-").map(Number);
+    if (p.length !== 3 || !p[0] || !p[1] || !p[2]) return "";
+    var d = new Date(p[0], p[1] - 1, p[2]);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  }
+  function validNumber(id, max) {
+    var input = $(id);
+    if (!input.value && !input.validity.badInput) return true;
+    var n = Number(input.value);
+    return isFinite(n) && n >= 0.01 && n <= max;
+  }
+  function cleanDetail(s) {
+    while (s.length && (s.endsWith(".") || s.endsWith(",") || s.endsWith(";"))) s = s.slice(0, -1).trim();
+    return s;
+  }
+  function paragraphs(s) {
+    return s.replace(/\r\n?/g, "\n").split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
+  }
+  function orPlaceholder(id, name) { return val(id) || "[" + name + "]"; }
+
+  function generate() {
+    var org = orPlaceholder("ty-org", "Organization name");
+    var recipient = orPlaceholder("ty-recipient", "Recipient name");
+    var signer = orPlaceholder("ty-signer", "Signer name");
+    var type = $("ty-type").value;
+    var t = tone();
+    var date = fmtDate(val("ty-date"));
+    var on = date ? " on " + date : "";
+    var desc = cleanDetail(val("ty-description"));
+    var gift;
+    if (type === "money") {
+      gift = "your donation";
+      if (val("ty-amount") && validNumber("ty-amount", 1000000000)) {
+        var amount = Number(val("ty-amount"));
+        var whole = Math.round(amount * 100) % 100 === 0;
+        var money = new Intl.NumberFormat("en-US", {
+          style: "currency", currency: "USD",
+          minimumFractionDigits: whole ? 0 : 2,
+          maximumFractionDigits: 2
+        }).format(amount);
+        gift += " of " + money;
+      }
+    } else if (type === "inkind") {
+      gift = desc ? "your donation of " + desc : "your in-kind donation";
+    } else if (type === "volunteer") {
+      if (val("ty-hours") && validNumber("ty-hours", 100000)) {
+        var h = Number(val("ty-hours"));
+        gift = "the " + new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(h) + (h === 1 ? " hour" : " hours") + " you volunteered";
+      } else {
+        gift = "the time you volunteered";
+      }
+    } else {
+      gift = "your help with " + (desc || "our event");
+    }
+
+    var out = [];
+    out.push({ type: "org", text: org });
+    var letterDate = fmtDate(val("ty-letter-date"));
+    if (letterDate) out.push({ type: "text", text: letterDate });
+    out.push({ type: "text", text: (t === "brief" ? "Hello " : "Dear ") + recipient + (t === "formal" ? ":" : ",") });
+
+    var opening;
+    if (t === "formal") {
+      opening = "I am writing on behalf of " + org + " to thank you for " + gift + on + ".";
+    } else if (t === "brief") {
+      opening = "Thank you for " + gift + on + ".";
+    } else {
+      opening = "Thank you so much for " + gift + on + ". All of us at " + org + " are grateful for your kindness.";
+    }
+    out.push({ type: "text", text: opening });
+
+    if (desc && type === "money") out.push({ type: "text", text: "We appreciate your support for " + desc + "." });
+    if (desc && type === "volunteer") out.push({ type: "text", text: "We appreciate your help with " + desc + "." });
+
+    if (t === "warm") {
+      if (type === "volunteer" || type === "event") {
+        out.push({ type: "text", text: "Giving your time and energy means a great deal to us. It was a pleasure to have your help." });
+      } else {
+        out.push({ type: "text", text: "Your generosity means a great deal to us, and we are so glad to have you supporting our work." });
+      }
+    } else if (t === "formal") {
+      out.push({ type: "text", text: "Please accept our sincere appreciation for your support of " + org + "." });
+    }
+
+    paragraphs(val("ty-note")).forEach(function (p) { out.push({ type: "text", text: p }); });
+
+    if (type === "money" && $("ty-ack").checked) {
+      out.push({ type: "text", text: org + " received " + gift + on + "." });
+    }
+
+    if (t === "warm") out.push({ type: "text", text: "Thank you again for standing with us." });
+    if (t === "brief") out.push({ type: "text", text: "With appreciation from " + org + "." });
+
+    var close = t === "formal" ? "Sincerely," : t === "brief" ? "Best wishes," : "With warm thanks,";
+    var signature = [close, signer];
+    if (val("ty-title")) signature.push(val("ty-title"));
+    signature.push(org);
+    out.push({ type: "signature", text: signature.join("\n") });
+    return out;
+  }
+
+  function partsText(parts) {
+    return parts.map(function (p) { return p.text; }).join("\n\n");
+  }
+  function renderParts(parts) {
+    var preview = $("ty-preview");
+    preview.textContent = "";
+    parts.forEach(function (part) {
+      var p = document.createElement("p");
+      p.textContent = part.text;
+      if (part.type === "org") p.className = "letter-org";
+      if (part.type === "signature") p.className = "letter-signature";
+      preview.appendChild(p);
+    });
+  }
+  function currentText() {
+    return custom ? customText : partsText(generate());
+  }
+  function render() {
+    var type = $("ty-type").value;
+    $("ty-money-field").hidden = type !== "money";
+    $("ty-hours-field").hidden = type !== "volunteer";
+    $("ty-ack-field").hidden = type !== "money";
+    $("ty-description-label").textContent = details[type][0];
+    $("ty-description-hint").textContent = details[type][1];
+
+    if (custom) {
+      var parts = paragraphs(customText).map(function (p, i) {
+        return { type: i === 0 && p === orPlaceholder("ty-org", "Organization name") ? "org" : "text", text: p };
+      });
+      renderParts(parts);
+    } else {
+      renderParts(generate());
+    }
+  }
+  function save() {
+    var data = { values: {}, tone: tone(), ack: $("ty-ack").checked, custom: custom, customText: customText };
+    fields.forEach(function (f) { data.values[f.id] = f.value; });
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {
+      status.textContent = "This browser did not allow saving, so this draft will be lost when you leave the page. Copy or download the letter to keep it.";
+    }
+  }
+  function clearError() {
+    error.hidden = true;
+    error.textContent = "";
+    fields.forEach(function (f) { f.removeAttribute("aria-invalid"); });
+  }
+  function setEditing(open) {
+    $("ty-edit-field").hidden = !open;
+    $("ty-preview").classList.toggle("letter-hidden-screen", open);
+    $("ty-edit").hidden = open;
+    $("ty-reset-custom").hidden = !custom;
+    $("ty-custom-hint").hidden = !custom;
+    $("ty-preview-hint").hidden = custom;
+  }
+  function changed() {
+    status.textContent = "";
+    clearError();
+    render();
+    save();
+  }
+  function fail(message, input) {
+    error.textContent = message;
+    error.hidden = false;
+    if (input) {
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+    }
+    return false;
+  }
+  function ready() {
+    clearError();
+    var text = currentText();
+    var placeholders = ["[Organization name]", "[Recipient name]", "[Signer name]"];
+    if (!custom) {
+      var required = [
+        ["ty-org", "Please enter the organization name."],
+        ["ty-signer", "Please enter the signer name."],
+        ["ty-recipient", "Please enter the recipient name."]
+      ];
+      for (var i = 0; i < required.length; i++) {
+        if (!val(required[i][0])) return fail(required[i][1], $(required[i][0]));
+      }
+      if ($("ty-type").value === "money" && !validNumber("ty-amount", 1000000000)) {
+        return fail("Please enter an amount greater than zero, or leave the amount blank.", $("ty-amount"));
+      }
+      if ($("ty-type").value === "volunteer" && !validNumber("ty-hours", 100000)) {
+        return fail("Please enter a number of hours greater than zero, or leave the hours blank.", $("ty-hours"));
+      }
+    }
+    if (!text.trim()) return fail("Please enter some text before using the letter.", custom ? $("ty-custom") : null);
+    for (var j = 0; j < placeholders.length; j++) {
+      if (text.indexOf(placeholders[j]) !== -1) {
+        openEditor();
+        return fail("Please replace " + placeholders[j] + " in your customized letter, or use the generated letter.", $("ty-custom"));
+      }
+    }
+    return true;
+  }
+  function openEditor() {
+    if (!custom) {
+      customText = partsText(generate());
+      custom = true;
+    }
+    $("ty-custom").value = customText;
+    setEditing(true);
+    save();
+    $("ty-custom").focus();
+  }
+  function download() {
+    var blob = new Blob([currentText() + "\n"], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "thank-you-letter.txt";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function fallbackCopy(text) {
+    var previous = document.activeElement;
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.className = "letter-copy-fallback";
+    document.body.appendChild(area);
+    area.select();
+    var copied = false;
+    try { copied = document.execCommand("copy"); } catch (e) { copied = false; }
+    area.remove();
+    if (previous && previous.focus) previous.focus();
+    if (copied) {
+      status.textContent = "Letter copied to the clipboard.";
+    } else {
+      openEditor();
+      $("ty-custom").select();
+      status.textContent = "Copying was not available. The letter text is selected, so you can copy it with your device's copy command.";
+    }
+  }
+
+  form.addEventListener("input", changed);
+  form.addEventListener("change", changed);
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+  $("ty-edit").addEventListener("click", openEditor);
+  $("ty-custom").addEventListener("input", function () {
+    customText = $("ty-custom").value;
+    clearError();
+    render();
+    save();
+  });
+  $("ty-reset-custom").addEventListener("click", function () {
+    if (custom && customText !== partsText(generate()) &&
+        !window.confirm("Discard your changes to the letter text and use the generated letter?")) return;
+    custom = false;
+    customText = "";
+    clearError();
+    render();
+    setEditing(false);
+    save();
+    status.textContent = "The preview now shows the generated letter.";
+    $("ty-edit").focus();
+  });
+  $("ty-copy").addEventListener("click", function () {
+    if (!ready()) return;
+    var text = currentText();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () {
+        status.textContent = "Letter copied to the clipboard.";
+      }, function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  });
+  $("ty-print").addEventListener("click", function () {
+    if (ready()) window.print();
+  });
+  $("ty-download").addEventListener("click", function () {
+    if (!ready()) return;
+    download();
+    status.textContent = "Letter downloaded as a text file.";
+  });
+  $("ty-next").addEventListener("click", function () {
+    if (!window.confirm("Start another letter? Your organization, signer, and tone will be kept.")) return;
+    ["ty-recipient", "ty-date", "ty-amount", "ty-hours", "ty-description", "ty-note"].forEach(function (id) { $(id).value = ""; });
+    $("ty-ack").checked = false;
+    $("ty-letter-date").value = today();
+    custom = false;
+    customText = "";
+    clearError();
+    render();
+    setEditing(false);
+    save();
+    status.textContent = "Ready for another letter.";
+    $("ty-recipient").focus();
+  });
+  $("ty-clear").addEventListener("click", function () {
+    if (!window.confirm("Clear this entire draft from this browser?")) return;
+    fields.forEach(function (f) { f.value = ""; });
+    $("ty-type").value = "money";
+    $("ty-letter-date").value = today();
+    form.querySelector('input[name="ty-tone"][value="warm"]').checked = true;
+    $("ty-ack").checked = false;
+    custom = false;
+    customText = "";
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    clearError();
+    render();
+    setEditing(false);
+    status.textContent = "Draft cleared.";
+    $("ty-org").focus();
+  });
+
+  $("ty-letter-date").value = today();
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var saved = JSON.parse(raw);
+      if (saved && saved.values && typeof saved.values === "object") {
+        fields.forEach(function (f) {
+          if (typeof saved.values[f.id] === "string") f.value = saved.values[f.id];
+        });
+        if (!Object.prototype.hasOwnProperty.call(details, $("ty-type").value)) $("ty-type").value = "money";
+        var choice = ["warm", "formal", "brief"].indexOf(saved.tone) !== -1 ? saved.tone : "warm";
+        form.querySelector('input[name="ty-tone"][value="' + choice + '"]').checked = true;
+        $("ty-ack").checked = saved.ack === true;
+        if (saved.custom === true && typeof saved.customText === "string") {
+          custom = true;
+          customText = saved.customText;
+          $("ty-custom").value = customText;
+        }
+      }
+    }
+  } catch (e) {}
+  render();
+  setEditing(custom);
+})();
+</script>

@@ -16,7 +16,7 @@ This repo is a personal place to keep questions worth asking, links I trust for 
 - [Keeping records for tax-deductible giving (U.S.)](guides/keeping-records-for-tax-deductible-giving.md)
 - [Employer matching gifts and recurring gifts](guides/employer-matching-and-recurring-gifts.md)
 - [Resource directory, sorted by cause](directory/README.md)
-- [Tools: volunteer hours log and deadline tracker](tools/index.html)
+- [Tools: volunteer hours log, deadline tracker, and thank-you letter generator](tools/index.html)
 - [Website](#website)
 - [Resources](#resources)
 - [How to contribute](#how-to-contribute)
@@ -41,10 +41,11 @@ I put a longer, sourced set of notes in [How to evaluate a nonprofit](guides/how
 
 ## Tools
 
-The [tools page](tools/index.html) has two free tools that run in the browser, with no account and no tracking:
+The [tools page](tools/index.html) has three free tools that run in the browser, with no account and no tracking:
 
 - [Volunteer hours log](tools/volunteer-hours.html) records the date, organization, activity, and hours for each time you volunteer, shows totals by organization, and downloads the log as a CSV file or prints it.
 - [Deadline tracker](tools/deadline-tracker.html) keeps track of matching gift forms, volunteer shifts, pledges, thank-you notes, and grant or filing deadlines, shows what is overdue or coming up, and saves deadlines as a calendar (.ics) file with a reminder the day before.
+- [Thank-you letter generator](tools/thank-you-letter.html) writes a personalized thank-you letter for donors and volunteers, shows a live preview that you can edit, and lets you copy, download, or print the letter.
 
 Each tool saves its entries only in the browser's local storage on the visitor's device. The tool pages are kept in `tools/` and are added to the site by the build script.
 
